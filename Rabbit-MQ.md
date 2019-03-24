@@ -48,12 +48,61 @@ API Types:
 
 Withing the .NET management API there are key concepts ;
 1. Iconneciton : represents the connection to rabbitmq using AMQP.
-2. IModel
-3. ConnectionFactory
-4. QueueingBasicConsumer
-5. Protocol.
+2. IModel :This represents a channel to the AMQP server so that you can do actions like creating a queue and sending a message, amongst other things. 
+3. ConnectionFactory :The third one is a ConnectionFactory, which is used to construct the IConnection object.
+4. QueueingBasicConsumer: this is the most common way you would receive messages from a queue. 
+5. Protocol: Finally there's protocols, and this allows you to choose which version of AMQP that you'd like to use. 
 
+There are two ways to create queues and exchanges:
+1. Run-time : code driven = > c#
+The first one is at runtime where you can have a code-driven technique where your runtime code would actually set up a new queue or exchange of the binding between those. 
+2. Deploy Time : Admin Driven = > By Hand or PowerShell.
+The second approach is a deployment time where an administrator would create a queue or exchange by hand through something like the administration console, or alternatively through scripting approaches such as PowerShell. 
 
+Web Admin Console to create exchanges and queues in rabbitmq:
+1. localhost:15672 =>login : username :guest,password : guest.
+2. Create fan-out type of exchange.
+3. Create new queue. Create binding pointing newly created exchange.
+4. Publish message from exchange. write "hello".
+5. go to Queue tab=>display 1 msg.
+6. Queue=>get message
 
+Dynamically create exchanges and queues in rabbitmq:
+Create new .net console application:
+1. references => manage nuget packages=> updates = > insntall rabbitmq.client
+2. var connectionfactory=new rabbitmq.client.ConnectionFatory(){username="guest",password="guest",host:"localhost"};
+   var connection=connectionFatory.CreateConnection();
+   var model=connection.Createmodel();
+   model.QueueDeclare("MyQueue",true,false,false,null);--Queue will disapper once rabbitmq server restart as durable property is to false.
+   model.ExchangeDeclare("MyExchange",ExchangeType.Topic);
+   model.QueueBinding("MyQueue","myExchange","cars");
+   var properties=model.CreateBasicProperties();
+   properties.SetPersistence(false); --message will disappear once rabbitmq server restart.
+   byte[] messageBuffer=Encoding.Default.GetBytes("this is my message");
+   model.BasicPublish(ExchangeName,QueueName,properties,messageBuffer);
 
+Queue Persistence:
+1. Durable :Saved to disk,Message still alive after server restart,performance overhead.
+2. Non Durable: message only held in memory,message disappears after server restart, better performance
 
+<b> Message Exchange Pattern</b>
+1. One Way messaging : 
+   Overview : message will be sent by sender to message borker of rabbitmq. message is processed by receiver.
+   Characteristics: Exchange="default Exchange", Routing key="Queue to send to"
+   
+RabbitConsumer:
+   
+constructor:
+   model.BasicQos(0,1,false); //  BasicQos (Basic quality of service) method, basically the set of parameters is specifying to the RabbitMQ model that we only require one message at a time and we don't want to be sent any additional messages until we're finished processing this one. With the model object it's possible to process messages in batches)
+   
+start;
+   var consumer=new QueueingBasicConsumer(model);
+   model.BasicConsume(QueueName,false,consumer); // we dont want to autoacknowedge the messages.
+   while(Enabled){
+    var deliveryArg=(BasicDeliveryArgs)consumer.queue.Dequeue(); // will wait until we get message.
+    var message=Encoding.Default.GetString(deliveryArgs.Body);
+    model.BasicAck(deliveryArgs.DeliveryTag,false);
+  }
+2. Worker queue :
+3. publish Subscribe
+4. RPC
