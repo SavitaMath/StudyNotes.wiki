@@ -139,7 +139,9 @@ private void poll(){
 }
 
 4. RPC:
+
 <b>Overview</b>
+
 1. The sender will start listening on a response queue.
 2. message is sent to a queue which is default queue. message queue includes a response queue.
 3. the receiver gets the message and replaces a response message on the queue.
