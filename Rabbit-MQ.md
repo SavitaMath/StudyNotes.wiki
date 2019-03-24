@@ -183,7 +183,8 @@ Consumer:
     model.BasicAck(deliveryArgs.DeliveryTag,false);
   }
 
-**Routing Message:**
+**Messages can be send along with :**
+a) **Routing Message:**
 Overview: message sent to an exchange along with a routing key.
 A copy of messages is sent to the queues which matches the routing key.
 each queue have a receiver processing messages.
@@ -193,3 +194,72 @@ Exchange= message is sent to a named exchange.
 Exchange type=direct
 Routing Key=a piece of information which can direct messages.
 messages will only goes to queues which match routing key.
+
+**Rabbitmq server:**
+model.ExchangeDeclare(exchangeName,ExchangeType.Direct,true);
+model.QueueDeclare(QueueName1,true,fale,false,null)
+model.QueueBind(QueueName1,ExchangeName,Routingkey1);
+model.QueueDeclare(QueueName2,true,fale,false,null)
+model.QueueBind(QueueName2,ExchangeName,Routingkey2);
+
+**Client send message**
+private void setupRabbitMQ(){
+_connectionFactory=new ConnectionFactory(){
+host="local",username=username,password=password}
+if (string.IsNULLorEmpty(virtualHost)==false)
+ __connectionFactory.virtyalHost=virtualhost
+else
+ _connectionFactory.port=port;
+}
+public void sendMessage(string msg,string routingkey){
+var properties=model.CreateProperties();
+properties.SetPersistence(true);
+byte[] messagebuffer=Encoding.GetDefault.GetBytes(msg);
+model.BasicPublish(ExchangeName,RoutingKey,properties,messagebuffer); //override method of BasicPublish
+}
+public void Dispose(){
+if (connection!=null)
+  connection.close();
+if (model!=null && model.IsOpen)
+  model.Abort();
+__connectionFactory=null;
+GC.SuppressFinalize(this);
+}
+
+Server receives message:
+public void delegate ConsumerDelegate();
+public void start(){
+_subscription=new subscription(model,queueName,false);
+var consumer=new ConsumerDelegate(Poll);
+consumer.InvoKe();
+}
+private void Poll(){
+  while(Enabled){
+    var deliveryArg=subscription.Next(); // will wait until we get message.
+    var message=Encoding.Default.GetString(deliveryArgs.Body);
+    subscription.Ack(deliveryArg);
+  }
+}
+
+**b ) TOPIC**
+Overview: message sent to an exchange along with a routing key.
+A copy of messages is sent to the queues which matche expression against the routing key.
+each queue will be processed by receivers 
+
+**Chracteristics:**
+Exchange= message is sent to a named exchange.
+Exchange type=Topic
+Routing Key=a piece of information which can direct messages.
+Routing key includes special characters. '*' can replace one word.# can replace 0 or more words.
+
+**Rabbitmq server:**
+model.ExchangeDeclare(exchangeName,ExchangeType.Topic,true);
+model.QueueDeclare(QueueName1,true,false,false,null)
+model.QueueBind(QueueName1,ExchangeName,"*.high.*");
+model.QueueDeclare(QueueName2,true,false,false,null)
+model.QueueBind(QueueName2,ExchangeName,"*.*.Coperate");
+model.QueueDeclare(QueueName3,true,false,false,null)
+model.QueueBind(QueueName3,ExchangeName,"*.medium.*");
+model.QueueBind(QueueName3,ExchangeName,"Coperate.#");
+
+similar code routingkey...just change exchangetype from routing key to topic.
