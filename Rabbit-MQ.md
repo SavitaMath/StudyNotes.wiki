@@ -1,4 +1,4 @@
-characteristics of Messaging
+<b>characteristics of Messaging</b>
 1. Autonomous
 2. Messaging
 3. Can be reliable
@@ -46,7 +46,7 @@ API Types:
 1. .net library.
 2. WCF Binding
 
-Withing the .NET management API there are key concepts ;
+Within the .NET management API there are key concepts ;
 1. Iconneciton : represents the connection to rabbitmq using AMQP.
 2. IModel :This represents a channel to the AMQP server so that you can do actions like creating a queue and sending a message, amongst other things. 
 3. ConnectionFactory :The third one is a ConnectionFactory, which is used to construct the IConnection object.
@@ -104,5 +104,77 @@ start;
     model.BasicAck(deliveryArgs.DeliveryTag,false);
   }
 2. Worker queue :
-3. publish Subscribe
-4. RPC
+In this pattern, a message will be sent by the sender, however, there'll be many listeners listening to the same queue. From those listeners, they will implement a competing consumer pattern, which means only one listener will receive the message from the queue. This allows applications to scale out to be able to receive high volume of messages by having many processors processing that one queue upon which it'll receive messages. The characteristics of this pattern are that we'll use the default exchange, we'll use a routing key, which will specify the name of the queue we want the message to be sent to, we'll also have multiple applications listening on the same queue to receive messages. 
+<b>Overview:</b>
+Message is sent by sender.
+One listener from many listener will get the message.
+Listeners operate as listening competing consumers.
+<b>Characteristics:</b>
+Exchange="" (Default Exchange)
+Routing Key=The queue to send to
+Multiple competing consumers.
+
+3. publish Subscribe : 
+In this pattern a message will be sent from the client to an exchange. The exchange will have a number of queues bound to it and the exchange will place a copy of the message on each of those queues. Each queue will have a set of listener processes, which will compete to receive the message. The characteristics of this pattern are that the exchange will be a fan-out exchange. We'll send the message to an exchange with a specific name and the message will go to all queues that are bound to that exchange. 
+<b>Overview</b>
+A message is sent to an exchange.
+The exchange copies the message to all bound queues.
+Each queue will have a listener to process the message.
+
+<b>Characteristics</b>
+Exchange=message is sent to named exchange
+Exchange Type=fan out
+message goes to all queues bound to the exchange.
+private Subscription _subscription;
+start:
+private delegate void ConsumerDelegate();
+_subscription=new _subscription(model,QueueName,false);
+var consumer=new ConsumerDelegate(poll);
+consumer.Invoke();
+private void poll(){
+ var deliveryArg=_subscription.Next(); 
+    var message=Encoding.Default.GetString(deliveryArgs.Body);
+    _subscription.Ack(deliveryArg);
+}
+4. RPC:
+<b>Overview</b>
+1. The sender will start listening on a response queue.
+2. message is sent to a queue which is default queue. message queue includes a response queue.
+3. the receiver gets the message and replaces a response message on the queue.
+4. the sender gets the response message.
+<b>characteristics</b>
+1. Exchange=Default exchange
+2. Exchage type=N/A
+3. Routing key=queue name
+Sender constructor:
+var responseQueuename=model.QueueDeclare().QueueName;
+var correlationToken=Guid.NewGuid().toString();
+var consumer=new QueningBasicConsumer(model);
+model.consume(responseQueuename,true,consumer);
+public void send(string msg,TimeSpan timeout){
+var properties=model.CreateBasicProperties();
+properties.ReplyTo=responseQueuename;
+properties.CorelationId=correlationToken
+byte[] messagebuffer=Encoding.Default.GetBytes(message);
+var timeout=DateTime.Now+timeout;
+model.BasicPublish("",QueueName,properties,messagebuffer);
+while(DateTime.now<=timeout){
+var deliveryArgs=(BasicDeliverEventArgs)consumer.queue.Dequeue();
+if(deliveryArgs.BasicProperties!=null && deliveryArgs.BasicProperties.CorrelationId==correlationToken){
+   var response=Encoding.Default.GetString(deliveryArgs.Body);
+return response
+}
+throw new TimeOutException(@"response not returned !!");
+}
+
+Consumer:
+ var consumer=new QueueingBasicConsumer(model);
+   model.BasicConsume(QueueName,false,consumer); // we dont want to autoacknowedge the messages.
+   while(Enabled){
+    var deliveryArg=(BasicDeliveryArgs)consumer.queue.Dequeue(); // will wait until we get message.
+    var message=Encoding.Default.GetString(deliveryArgs.Body);
+    var replyproperties=model.createBasicProperties();
+    replyProperties.CorrelationId=deliveryArgs.BasicProperties.CorrelationId;
+    model.BasicPublish("",delivery.BasicProperties.replyTo,replyProperties,messagebuffer);
+    model.BasicAck(deliveryArgs.DeliveryTag,false);
+  }
