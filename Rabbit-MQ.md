@@ -7,7 +7,7 @@
 6. Messaging formats
 7. Recipient pull messages from queue 
 
-AMQP: Advanced messaging queue protocol developed by JP Morgon and IMatix. This is the open standard protocol for messaging. Its a Wire level protocol like http. Vendor agnostic protocol for messaging system.
+**AMQP**: Advanced messaging queue protocol developed by JP Morgon and IMatix. This is the open standard protocol for messaging. Its a Wire level protocol like http. Vendor agnostic protocol for messaging system.
 Key concepts in AMQP:
 1. Messaging Broker :This is the centralized messaging server, which applications would connect to to begin using AMQP.
 2. Exchanges: Topic,Headers,Direct,Fan-out(push message to exchange and create copies of messages in different queues which is picked up by different applications)
@@ -182,3 +182,14 @@ Consumer:
     model.BasicPublish("",delivery.BasicProperties.replyTo,replyProperties,messagebuffer);
     model.BasicAck(deliveryArgs.DeliveryTag,false);
   }
+
+**Routing Message:**
+Overview: message sent to an exchange along with a routing key.
+A copy of messages is sent to the queues which matches the routing key.
+each queue have a receiver processing messages.
+
+**Chracteristics:**
+Exchange= message is sent to a named exchange.
+Exchange type=direct
+Routing Key=a piece of information which can direct messages.
+messages will only goes to queues which match routing key.
