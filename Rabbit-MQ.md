@@ -41,7 +41,7 @@ browser =>localhost:15672 (username:admin,password:admin)
 1. rabbitmqctl: This tool can be used for cluster management,applicaltion management,user management and checking the status of the server. ex : stop, reset,start-app,stop-app,various user managment.
 2. rabbitmq-service: used for rabbit mq service itself. start,stop,install
 
-<b\>Communicating rabbit mq via .net</b>
+<b>Communicating rabbit mq via .net</b>
 API Types:
 1. .net library.
 2. WCF Binding
@@ -103,6 +103,7 @@ start;
     var message=Encoding.Default.GetString(deliveryArgs.Body);
     model.BasicAck(deliveryArgs.DeliveryTag,false);
   }
+
 2. Worker queue :
 In this pattern, a message will be sent by the sender, however, there'll be many listeners listening to the same queue. From those listeners, they will implement a competing consumer pattern, which means only one listener will receive the message from the queue. This allows applications to scale out to be able to receive high volume of messages by having many processors processing that one queue upon which it'll receive messages. The characteristics of this pattern are that we'll use the default exchange, we'll use a routing key, which will specify the name of the queue we want the message to be sent to, we'll also have multiple applications listening on the same queue to receive messages. 
 <b>Overview:</b>
@@ -136,6 +137,7 @@ private void poll(){
     var message=Encoding.Default.GetString(deliveryArgs.Body);
     _subscription.Ack(deliveryArg);
 }
+
 4. RPC:
 <b>Overview</b>
 1. The sender will start listening on a response queue.
