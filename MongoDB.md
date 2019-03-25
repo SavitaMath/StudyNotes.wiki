@@ -6,3 +6,6 @@
 
 <b>Installation And StartUp</b>
 Its an open source, written in c++, download from mongodb.org
+
+It uses BSON similar to json to store documents.
+Why use mongoDB in MVC?
