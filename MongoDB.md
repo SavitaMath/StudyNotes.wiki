@@ -24,3 +24,5 @@ methods:DatabaseExists, DropDatabase, GetAllSErvers,GetDatabase(3 overaloads), G
 **MongoDatabase:**
 CollectionExists, CreateCollection, Drop,DropCollection,GetCollection<TDefaultDocument>, GetCollectionNames,GetGridFS,RenameCollection
 
+BsonDocument is derived from BSON libarary which has BsonDocument having Bson data types.
+
