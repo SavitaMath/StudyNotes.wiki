@@ -8,4 +8,19 @@
 Its an open source, written in c++, download from mongodb.org
 
 It uses BSON similar to json to store documents.
-Why use mongoDB in MVC?
+
+### MongoDB with MVC:
+
+**MongoClient :**
+properties:settings (max no of connections,timeup,ssl)
+methods:GetServer and have 3 overload methods.
+connectionstring : mongodb://localhost;
+
+**MongServer:** will be deprecated in future.
+mongoserver settings are inherited from settings from mongoclient.
+properties:settings
+methods:DatabaseExists, DropDatabase, GetAllSErvers,GetDatabase(3 overaloads), GetDatabaseNames
+
+**MongoDatabase:**
+CollectionExists, CreateCollection, Drop,DropCollection,GetCollection<TDefaultDocument>, GetCollectionNames,GetGridFS,RenameCollection
+
