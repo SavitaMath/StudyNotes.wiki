@@ -123,6 +123,22 @@ FindAndModify returns a FindAndModifyResult. This includes a BsonDocument repres
 GetModifieddocumentAs<TDocument> : deserialize to poco model.
 
 **Remove Operation:**
+Has multiple overload methods:
+WriteConcerResult Remove(IMongoQuery query);
+WriteConcerResult Remove(IMongoQuery query,RemoveFlags flags);
+WriteConcerResult Remove(IMongoQuery query,WriteConcern writeConcern);
+WriteConcerResult Remove(IMongoQuery query,WriteConcern writeConcern,RemoveFlags flags);
+
+Remove all matching documents unless RemoveFlags:single property been used.
+
+WriteConcerResult RemoveAll(IMongoQuery query);
+
+uses db.Collection.remove() //this syntax is slower compare to dropCollection
+
+These RemoveAll methods map to the remove operation with no query parameter. We've used DropCollection before, RemoveAll is very similar except it leaves collection indexes and metadata in place. However, it's much slower than drop. So, if you need to quickly remove all the documents in a collection, use drop and recreate your indexes. 
+
+If you want to find a document and remove it atomically, you can use MongoCollection's FindAndRemove method. Behind the scenes, this is just using FindAndModify with the remove flag.
+
 
 
 
