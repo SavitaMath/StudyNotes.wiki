@@ -50,6 +50,11 @@ Insert &_id : id is required for insertion.
 if not specified will generated _id generated.
 if specified then it should be unique other wise it will throw exception.
 
+**Update:**
+Replace : Create whole new object.
+update : modify one or more fields of the object.
+
+
 
 
 
