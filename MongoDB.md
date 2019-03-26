@@ -42,22 +42,22 @@ new MongoClient("mongo://localhost/?journal=true")
 var settings=MongoClientSettings.FromUrl(new MongoUrl(connectionString));
 settings.WriteConcern.Journal(settings);
 
-Insert:
-returns WriteConcernResult or WriteConcertError
-if writeconcern is not eanbled it will return null.
+**Insert:** : returns WriteConcernResult or WriteConcertError. if writeconcern is not eanbled it will return null.
 
-Insert &_id : id is required for insertion.
+**Insert &_id :** id is required for insertion.
 if not specified will generated _id generated.
 if specified then it should be unique other wise it will throw exception.
 
-**Update:**
-Replace : Create whole new object.
-update : modify one or more fields of the object.
+**Updates can be done either by:**
+1. Replace : Create whole new object. have more overhead operations compare individual modification/update
+   The workflow for replacement typically involves loading a document, modifying it, and then saving it. During this time, 
+   concurrency comes into play.
+2. update : modify one or more fields of the object, good performance compare to replace,atomic updates 
+         , schema migrations
 
 context.Leaves.Save(Leave); save or inserts the document. returns WriteConcernResult
-
-save uses mongo update.
-Leaves.Update(Query.EQ("_id",ObjectId.Parse(Leave.Id)),Update.Replace(Leave),UpdateFlags.Upsert); (UpdateFlags.Upsert : will and insert if object id is not present);
+save method uses mongo update.
+example: Leaves.Update(Query.EQ("_id",ObjectId.Parse(Leave.Id)),Update.Replace(Leave),UpdateFlags.Upsert); (UpdateFlags.Upsert : will and insert if object id is not present);
 
 var update=Update.Set("Age",54);
 var update=new UpdateBuilder().Set("age",56);
@@ -96,6 +96,12 @@ documents.Insert(new BsonDocument{{"name","anne"}});
 var query=Query.NE("name","anne");
 var update=Update.Set("age",54);
 documents.Update(query,update,UpdateFlags.Multi);
+
+**Update Considerations**
+1. documents are limited to 16 MB limit. try to liit
+2. Avoid unbounded arrays.
+
+
 
 
 
