@@ -97,9 +97,33 @@ var query=Query.NE("name","anne");
 var update=Update.Set("age",54);
 documents.Update(query,update,UpdateFlags.Multi);
 
-**Update Considerations**
-1. documents are limited to 16 MB limit. try to liit
+**Update Considerations** : 
+1. documents are limited to 16 MB limit. 
+  First, documents are limited to 16 MB, which is actually quite a lot of storage. Just make sure your models stay within this limit. One way to do this is to avoid unbounded arrays or other nested elements. Not only could you hit the size limit as documents grow, eventually they will outgrow their allocated storage and need to be moved on disk, which is a very slow operation and can quickly lead to fragmentation, further impacting performance. 
+
 2. Avoid unbounded arrays.
+
+3. Consider document growth : When creating a model, especially when working with arrays, ask yourself, is this going to continue to grow indefinitely or is there some natural limit
+
+4. Document atomicity : Modifications to documents are only atomic per document. If you modify a set of documents through batch insertion, or a multi-update, each individual document will be updated atomically, but the whole set won't be treated as a transaction. 
+
+**Concurrency:**
+1. Stomping changes: 
+It's important to be aware that if someone else changes or removes a document while we are making changes, we can end up stomping on their work. Depending on access patterns in your application, you may want to perform some sort of concurrency check before replacing a document.
+2. Concurrency Checks:
+   a)Version Field b) Original Document c) WriteConcerResult.DocumentsAffected.
+
+To add concurrency checks, you'll need to use update directly to specify further query constraints. One possible way is to include a version field in a document, sort of like an etag, and then add this version as a constraint to your updates query. we'd need to pass a concurrency check regardless if we use replacement or modification updates. Concurrency checks aren't new, just make sure you've considered this.
+
+**Atomic Find And Modify Operation** :
+This allows you to make an atomic update to a single document and get the document back before or after the update.
+In version 1. 9 of the driver, find and modify takes a set of find and modify args. Like update, find and modify takes a query and an update. Additionally, it takes a Sort parameter. Since find and modify only works with one document at a time, the sort is used in the event there are multiple matches, only the first document will be updated. This SortBy is a document too, and you can use the SortBy static class to create a SortBy builder just like we did with UpdateBuilder. There's an option for Upsert too. You may want to insert a document if nothing is found. This could be used to initialize a counter. The last parameter is VersionReturned, which allows you to specify whether you get the document before or after it's been updated. 
+FindAndModify returns a FindAndModifyResult. This includes a BsonDocument representation of the ModifiedDocument, and then GetModifiedDocumentAs methods to deserialize it into a POCO model.
+
+GetModifieddocumentAs<TDocument> : deserialize to poco model.
+
+**Remove Operation:**
+
 
 
 
