@@ -54,6 +54,56 @@ if specified then it should be unique other wise it will throw exception.
 Replace : Create whole new object.
 update : modify one or more fields of the object.
 
+context.Leaves.Save(Leave); save or inserts the document. returns WriteConcernResult
+
+save uses mongo update.
+Leaves.Update(Query.EQ("_id",ObjectId.Parse(Leave.Id)),Update.Replace(Leave),UpdateFlags.Upsert); (UpdateFlags.Upsert : will and insert if object id is not present);
+
+var update=Update.Set("Age",54);
+var update=new UpdateBuilder().Set("age",56);
+
+var update=Update<Person>.Set(p=>p.Age,54); //update uses builder behind the screens...shortcut to update.
+var update=UpdateBuilder<Person>().Set(p=>p.Age,45);
+
+var update=new UpdateDocument{
+{ "$set",new BsonDocument{{"Age",54}}}
+};
+
+var udpate=new BsonDocument{
+{ { "$set",new BsonDocument{{"Age",54}}}
+}
+var update=UpdateWrapper.Create(document);
+
+Modification/update documents contain $ symbols
+var modificationUpdate=Update<Rental>.Push(r=>r.Adjustments,adjustment).Set(r=>r.Price,adjustPrice.NewPrice);
+
+generated code:
+{
+  "$push":{
+     "Adjustments":{
+         "OldPrice":"100",
+          "NewPrice":"200",
+           "Reason":"Chargem more !!!!"
+        }
+     },
+   "$set":{ "Price":200.0}
+}
+
+Modify multiple documents:
+documents.Insert(new BsonDocument{{"name","bob"}});
+documents.Insert(new BsonDocument{{"name","jane"}});
+documents.Insert(new BsonDocument{{"name","anne"}});
+var query=Query.NE("name","anne");
+var update=Update.Set("age",54);
+documents.Update(query,update,UpdateFlags.Multi);
+
+
+
+
+
+
+
+
 
 
 
