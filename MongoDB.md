@@ -139,6 +139,30 @@ These RemoveAll methods map to the remove operation with no query parameter. We'
 
 If you want to find a document and remove it atomically, you can use MongoCollection's FindAndRemove method. Behind the scenes, this is just using FindAndModify with the remove flag.
 
+**Querying Documents** : There are several mechanisms to query documents within the. NET drive
+TDefaultDocument FindOneById(BsonValue id)
+TDocument FindOneByIdAs<TDocument>(BsonValue id)
+FindOne,FindOneAs
+
+**Creating Query documents**
+{ "name" : {"$ne": "anne"}}
+
+Query<Person>.NE(p=>p.name,"anne")
+Query<Person>.Where(p=>p.name=="anne")
+Like udpate document there is a queryDocument:
+var query=new QueryDocument{{"name",new BsonDocument{{"$ne","anne"}}}};
+var document=new BsonDocument{{"name",new BsonDocument{{"$ne","anne"}}}};
+var query=new QueryWrapper(document);
+
+**Query Operations **
+1. Comparisions : EQ,NE,GT,LT
+2. Logical : And,Or,Not
+3. Element : Exists,NotExists,Type
+4. Evaluation : Matches, where
+5. Arrary :All, Size
+
+
+
 
 
 
