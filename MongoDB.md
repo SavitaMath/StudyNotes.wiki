@@ -161,6 +161,13 @@ var query=new QueryWrapper(document);
 4. Evaluation : Matches, where
 5. Arrary :All, Size
 
+Find and FindAll will return MongoCursor mapped to IEnumerator
+mongCursor has few methods:
+.SetSortOrder(SortBy<LeaveDetails>.Ascending(r=>r.Name)); 
+
+Linq maps to query document
+var qieru=Query<Rental>.LTE(r=>r.price,500);
+Rentals.AsQueryable().Where(r=>query.Inject());
 
 
 
