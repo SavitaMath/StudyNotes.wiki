@@ -118,7 +118,7 @@ To add concurrency checks, you'll need to use update directly to specify further
 **Atomic Find And Modify Operation** :
 This allows you to make an atomic update to a single document and get the document back before or after the update.
 In version 1. 9 of the driver, find and modify takes a set of find and modify args. Like update, find and modify takes a query and an update. Additionally, it takes a Sort parameter. Since find and modify only works with one document at a time, the sort is used in the event there are multiple matches, only the first document will be updated. This SortBy is a document too, and you can use the SortBy static class to create a SortBy builder just like we did with UpdateBuilder. There's an option for Upsert too. You may want to insert a document if nothing is found. This could be used to initialize a counter. The last parameter is VersionReturned, which allows you to specify whether you get the document before or after it's been updated. 
-FindAndModify returns a FindAndModifyResult. This includes a BsonDocument representation of the ModifiedDocument, and then GetModifiedDocumentAs methods to deserialize it into a POCO model.
+FindAndModify returns a FindAndModifyResult. This includes a BsonDocument representation of the ModifiedDocument, and then GetModifiedDocumentAs methods to deserialize it into a POCO (Plain Old CLR Objects) model.
 
 GetModifieddocumentAs<TDocument> : deserialize to poco model.
 
