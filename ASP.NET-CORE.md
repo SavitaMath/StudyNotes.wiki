@@ -1,4 +1,4 @@
-Dependency Injection:
+## Dependency Injection In ASP.NET CORE (pluralSight):
 Startup Class:
 1. Startup(): cosntructor
 1. ConfigureServices(IServiceCollection services) : configure services used to configure dependency injection container.
@@ -183,6 +183,30 @@ services.addAppGreetingConfiguration(Configuration)
 }
 
 ### Injecting and resolving dependencies
+1. constructor injection : rules
+  assign default values for arguments not provided by the container.
+  when services are resolved, a public constructor is required
+  only a single applicable constructor can exist for services resolved via ActivatorUitilities (framework components such as controllers)
+
+2. Action injection : when an object is required only at one method , then dont inject at constructor level. as there will be overhead of instantiating object.
+public void actionDependencyInjection([FromServices]ICountry Country){
+
+}
+3. middleware injection : 
+Constructor : runs once for the lifetime of the application, supports only singleton services, scoped or transient services will be captured and may not behave correctly.
+Invoke/InvokeAsync: runs once per request, Services are resolved from the request scope, supports all service lifetime
+
+4. view injection
+index.cshtml
+@inject IFeatureConfiguration Features
+@if(Features.EnableWeatherForecast){
+<div class="row">
+ <div class="alert alert-info" role="alert">
+  <h4> How's the weather?</h4>
+  <p>@Model.WeatherDescription</p>
+</div>
+</div>
+}
 
 
 
