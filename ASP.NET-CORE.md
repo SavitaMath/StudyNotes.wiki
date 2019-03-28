@@ -71,11 +71,54 @@ if(_featuresConfiguration.EnableWeatherForecast){}
 
 **Service LifeTime**
 when register with container , service lifetime must be chosen for the service. 
-
-1. Transient :Created each time when requested.
+**1. Transient :**Created each time when requested.
 Not required to be thread -safe, potentially less efficient (memory need to allocated for each instance and therfore it gives additional work to garbage collector)
-2. Singleton :Created once for the lifetime of the applicaton
-3. Scoped : Created once per request
+**ex : services.AddTransient<School>();**
+
+**2. Singleton :**Created once for the lifetime of the application
+ The same instance will be reused and injected into all dependent classes. If the service is required frequently, such as per request, then this can have an improvement on application performance by avoiding regularly allocating new objects, which then require garbage collection only moments later.
+Additionally, if the object is expensive to construct, limiting this to a single instantiation can improve your application performance versus registering the service as transient
+Singletons are very well suited to functional style services where the methods take an input and return an output, and no shared state is used
+When registering services as singletons, consider the implications of a single instance remaining allocated for the lifetime of the application. It's possible to create memory lakes if large amounts of memory are held by a service given that this will never be released for garbage collection. If a service with high memory requirements is used very infrequently, the singleton lifetime may not be the most appropriate choice of lifetime
+
+allocates less objects,reduces load on GC
+must be thread safe
+Consider frequency of use vs memory consumption
+
+ex : services.AddTransient<School>();
+
+**3. Scoped :** Created once per request
+example in one request if IEmployee is called by two or more classes then only one employee object will be created.
+in the second request if IEmployee is called by two ore classes then only one employee object will be created.
+
+**ex : services.AddScoped<School>();**
+
+Safe Dependencies:
+* a service should not depend on a service with a lifetime shorter than its own 
+ex singleton service depends on Transient service (disadvantages: 1. transient service is captured by singleton service throughout its life,unnecessary reference.Objects living longer than their expected lifetime. 
+ 2. Accidental sharing of non-thread safe services between threads.
+
+safe dependencies are:
+Transient - > Transient,Scoped,Singleton
+Scoped -> Scoped,Singleton
+Singleton ->Singleton
+
+Scope validation has been introduced in ASP.NET Core 2.0, which is enabled by default in development, validates container scopes at startup
+
+**Service descriptors ** contain information about registered services.
+Most complex service registration is done by service descriptors.
+ex: var serviceDescriptor1=new ServiceDescriptor(typeof(IEmployee),typeof(Employee),ServiceLifeTime.Singleton);
+ex: var serviceDescriptor2=new ServiceDescriptor.Describe(typeof(IEmployee),typeof(Employee),ServiceLifeTime.Singleton);
+ex: var serviceDescriptor3=new ServiceDescriptor.Singleton(typeof(IEmployee),typeof(Employee));
+ex: var serviceDescriptor4=new ServiceDescriptor.Singleton<IEmployee,Employee>();
+services.Add(serviceDescriptor1);
+
+var service=new ServiceDescriptor.Singleton<IEmployee,Employee>();
+
+TryAdd will resolve first registered service.therefore order plays imp role.
+services.TryAddSingleton<IEmployee,Employee>();
+
+
 
 
 
