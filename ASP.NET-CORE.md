@@ -3,7 +3,7 @@ Startup Class:
 1. Startup(): cosntructor
 1. ConfigureServices(IServiceCollection services) : configure services used to configure dependency injection container.
 Order of registering services don't matter, they can occur any where in the configureServices method, unless we have multiple implementation of interfaces
-
+ex: services.AddTransient<School>();
 ex: services.AddTransient<IEmployee,Employee>();
 This registers the service with a transient lifetime
 The AddTransient overload has two generic arguments. The first, is the abstract type, the IEmployee interface. This is a type, which application code can depend on.
@@ -39,5 +39,46 @@ The dependency injection container must be configured when the application start
 A dependency injection container, sometimes referred to as an inversion of control or IOC container, is a software component which manages the instantiation and configuration of objects.
 
 But as your application grows, using one can simplify the management of all of your dependencies, including their lifetimes. Services are registered with the container at startup and resolve from the container at runtime whenever they are required. The container is responsible for creating and disposing of instances of the required services on demand, maintaining them for a specified lifetime
+
+primitive types and strings should not be used in DI container
+
+FeatureConfigurations.cs:  Contains class with simple properties.
+public class FeatureConfiguration{
+public bool EnableWeatherForeCast{get;set;}
+}
+
+appsettings.json
+{
+"Features":{
+"EnableWeatherForecast":true
+}
+}
+
+startup.cs:
+configureServices(IServiceCollection services){
+services.Configure<FeatureConfiguration>(Configuration.GetSection("Features"));
+
+EmployeeController:
+private readonly FeaturesConfiguration _featureConfiguration;
+private readonly IEmployee _employee;
+public Employee(IEmployee employee,IOptions<FeaturesConfiguration> options){
+_featuresConfigurations=options.value;
+_employee=employee;
+}
+
+//code 
+if(_featuresConfiguration.EnableWeatherForecast){}
+
+**Service LifeTime**
+when register with container , service lifetime must be chosen for the service. 
+
+1. Transient :Created each time when requested.
+Not required to be thread -safe, potentially less efficient (memory need to allocated for each instance and therfore it gives additional work to garbage collector)
+2. Singleton :Created once for the lifetime of the applicaton
+3. Scoped : Created once per request
+
+
+
+
 
 
