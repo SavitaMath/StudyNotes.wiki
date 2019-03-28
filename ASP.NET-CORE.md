@@ -118,6 +118,76 @@ var service=new ServiceDescriptor.Singleton<IEmployee,Employee>();
 TryAdd will resolve first registered service.therefore order plays imp role.
 services.TryAddSingleton<IEmployee,Employee>();
 
+Replace Registration service:
+services.Replace(SerivceDescriptor.Singleton<IWeatherForecaster,AmazingWeatherForecaster>()); // remove the first
+services.RemoveAll<IEmployee>();
+
+can register multiple implementation for interfaces:
+ex : services.AddSingleton<IGeneralInterface,School>();
+     services.AddSingleton<IGeneralInterface,Employee>();
+     services.AddSingleton<IGeneralInterface,ClassRooms>();
+     services.AddScoped<IGeneralInterface,Teachers>();
+DI will give IEnumerable<IGneralInterface>();
+
+There could be a chance of implementing adding same services 
+ex: services.AddSingleton<IGeneralInterface,School>();
+services.AddSingleton<IGeneralInterface,School>();
+ which wil return IEnumerable<IGeneralInterface>()
+better to use 
+services.TryAddEnumerable(new[],{
+serviceDescriptor.Singleton<ICourtBookingRule,ClubIsOpenRule>(),
+serviceDescriptor.Singleton<ICourtBookingRule,ClubIsOpenRule>(),
+serviceDescriptor.Scoped<ICourtBookingRule,class1>(),
+serviceDescriptor.Scoped<ICourtBookingRule,class2>(),
+});
+
+**Adding a registration using an implementation factory** :  TO DO
+**Registering an implementation**
+
+services.TryAddSingleton<GreetingService>(); //will be availabe as a part of servicecollectoins.
+services.TryAddSingleton<IHomePageGreetingService>(sp=>sp.GetRequiredService<GreetingService>());
+services.TryAddSingleton<IGreetingService>(sp=>sp.GetRequiredService<GreetingService>());
+
+the above registered services will point to the single object of GreetingService.
+
+**Registering open generic services**
+ex: public interface ILogger<out TCategoryName>:ILogger{}
+
+public interface IDistributedCashe<T>
+{
+Task<T> GetAsync(string key);
+Task RemoveAsyn(string key);
+Task SetAsyn(string key,T item, int minutesToCache);
+Task <(bool found, T value)> TryGetValueAsync(string key);
+}
+services.TryAddSingleton(typeof(IDistributedCache<>),typeof(DistributedCache<>));
+
+**Clean code using Extension Methods:**
+
+public static IServiceCollection addAppGreetingConfiguration(this IServiceCollection,IConfigiguration config){
+services.Configure<FeatureConfiguration>(config.GetSection("Features"));
+services.Configure<GreetingConfiguration>(config.GetSection("Features"));
+services.Configure<Greeting2Configuration>(config.GetSection("Features"));
+services.TryAddSingleton<GreetingService>(); //will be availabe as a part of servicecollectoins.
+services.TryAddSingleton<IHomePageGreetingService>(sp=>sp.GetRequiredService<GreetingService>());
+services.TryAddSingleton<IGreetingService>(sp=>sp.GetRequiredService<GreetingService>());
+
+return services;
+}
+
+startup.cs:
+public void ConfigureServices(IServiceCollectoin services){
+services.addAppGreetingConfiguration(Configuration)
+.addBookingServices()
+.AddBookingRules();
+}
+
+### Injecting and resolving dependencies
+
+
+
+
+
 
 
 
